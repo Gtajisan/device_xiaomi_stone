@@ -30,8 +30,8 @@ TARGET_CUSTOM_UDFPS := false
 TARGET_FACE_UNLOCK_SUPPORTED := true
 TARGET_EXCLUDES_AUDIOFX := true
 
-# GMS & Launcher configuration
-WITH_GMS ?= true
+# GMS & Launcher configuration (Vanilla build)
+WITH_GMS ?= false
 WITH_GMS_COMMS_SUITE ?= false
 WITH_PIXEL_LAUNCHER ?= false
 TARGET_USE_WALLPAPERS ?= false
