@@ -2,19 +2,19 @@
   {
     "repository": "vendor_xiaomi_stone",
     "target_path": "vendor/xiaomi/stone",
-    "remote": "Gtajisan",
+    "org": "Gtajisan",
     "branch": "16.2"
   },
   {
     "repository": "kernel_xiaomi_stone",
     "target_path": "kernel/xiaomi/stone",
-    "remote": "Gtajisan",
+    "org": "Gtajisan",
     "branch": "16.2"
   },
   {
     "repository": "android_hardware_xiaomi",
     "target_path": "hardware/xiaomi",
-    "remote": "LineageOS",
+    "org": "LineageOS",
     "branch": "lineage-23.2"
   }
 ]
