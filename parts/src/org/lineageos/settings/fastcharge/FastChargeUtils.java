@@ -163,13 +163,7 @@ public class FastChargeUtils {
     }
     
     public boolean isNodeAccessible(String node) {
-        try {
-            String value = FileUtils.readOneLine(node);
-            return true;
-        } catch (Exception e) {
-            Log.e(TAG, "Node " + node + " not accessible", e);
-            return false;
-        }
+        return FileUtils.isFileReadable(node) && FileUtils.readOneLine(node) != null;
     }
     
     public boolean isThermalBoostSupported() {

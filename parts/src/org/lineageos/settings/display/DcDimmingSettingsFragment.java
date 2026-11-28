@@ -20,21 +20,15 @@ import android.content.Context;
 import android.os.Bundle;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.SharedPreferences.Editor;
-import android.content.BroadcastReceiver;
-import android.content.IntentFilter;
 import androidx.preference.Preference;
 import androidx.preference.Preference.OnPreferenceChangeListener;
 import androidx.preference.PreferenceFragment;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 
 import androidx.preference.TwoStatePreference;
-import android.provider.Settings;
 
 import org.lineageos.settings.R;
 import org.lineageos.settings.utils.FileUtils;
-
-import java.io.File;
 
 public class DcDimmingSettingsFragment extends PreferenceFragment implements
         OnPreferenceChangeListener {
@@ -42,10 +36,8 @@ public class DcDimmingSettingsFragment extends PreferenceFragment implements
     private TwoStatePreference mDcDimmingPreference;
     private static final String DC_DIMMING_ENABLE_KEY = "dc_dimming_enable";
     private static final String DC_DIMMING_NODE = "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/dimlayer_exposure";
-    private static final String HBM = "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/hbm";
+    private static final String HBM = "/sys/devices/platform/soc/5e00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/hbm";
     private static final String HBM_KEY = "hbm";
-
-    private File hbmFile;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -53,12 +45,14 @@ public class DcDimmingSettingsFragment extends PreferenceFragment implements
         mDcDimmingPreference = findPreference(DC_DIMMING_ENABLE_KEY);
         if (FileUtils.fileExists(DC_DIMMING_NODE)) {
             mDcDimmingPreference.setEnabled(true);
+            mDcDimmingPreference.setChecked(
+                    PreferenceManager.getDefaultSharedPreferences(getContext())
+                            .getBoolean(DC_DIMMING_ENABLE_KEY, false));
             mDcDimmingPreference.setOnPreferenceChangeListener(this);
         } else {
             mDcDimmingPreference.setSummary(R.string.dc_dimming_enable_summary_not_supported);
             mDcDimmingPreference.setEnabled(false);
         }
-        hbmFile = new File(HBM);
     }
 
     @Override
@@ -69,7 +63,7 @@ public class DcDimmingSettingsFragment extends PreferenceFragment implements
             if (enabled) {
                 disableHBM();
             }
-            updateHBMPreference(!enabled);
+            mDcDimmingPreference.setChecked(enabled);
         }
         return true;
     }
@@ -77,26 +71,13 @@ public class DcDimmingSettingsFragment extends PreferenceFragment implements
     private void disableHBM() {
         // Disable HBM mode
         FileUtils.writeLine(HBM, "0");
-        // Make HBM mode path read-only
-        hbmFile.setReadOnly();
-        // Update HBM mode UI tile
-        updateHBMUI(false);
-    }
-
-    private void updateHBMUI(boolean enabled) {
-        Intent intent = new Intent("org.lineageos.settings.hbm.UPDATE_TILE");
-        intent.putExtra("enabled", enabled);
-        getActivity().sendBroadcast(intent);
-        // Update HBM preference UI
+        // Update HBM preference and tile UI
         SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
-        sharedPrefs.edit().putBoolean(HBM_KEY, enabled).apply();
-        updateHBMPreference(enabled);
-    }
-
-    private void updateHBMPreference(boolean enabled) {
-        // Update HBM preference UI
-        if (mDcDimmingPreference != null) {
-            mDcDimmingPreference.setChecked(enabled);
+        sharedPrefs.edit().putBoolean(HBM_KEY, false).apply();
+        Intent intent = new Intent("org.lineageos.settings.hbm.UPDATE_TILE");
+        intent.putExtra("enabled", false);
+        if (getActivity() != null) {
+            getActivity().sendBroadcast(intent);
         }
     }
 }

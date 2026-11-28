@@ -213,10 +213,10 @@ public final class ResolutionUtils {
         // Start from the system baseline; override if app is listed
         isAppInList = false;
         if (modes[0].contains(packageName + ",")) {
-            newState = STATE_540P;
+            newState = STATE_480P;
             isAppInList = true;
         } else if (modes[1].contains(packageName + ",")) {
-            newState = STATE_480P;
+            newState = STATE_540P;
             isAppInList = true;
         } else if (modes[2].contains(packageName + ",")) {
             newState = STATE_720P;

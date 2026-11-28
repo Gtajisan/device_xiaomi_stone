@@ -31,16 +31,12 @@ import android.provider.Settings;
 
 import org.lineageos.settings.utils.FileUtils;
 
-import java.io.File;
-
 public class DcDimmingTileService extends TileService {
 
     public static final String DC_DIMMING_ENABLE_KEY = "dc_dimming_enable";
     private static final String DC_DIMMING_NODE = "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/dimlayer_exposure";
-    private static final String HBM = "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/hbm";
+    private static final String HBM = "/sys/devices/platform/soc/5e00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/hbm";
     private static final String HBM_KEY = "hbm";
-
-    private File hbmFile;
 
     private BroadcastReceiver screenStateReceiver = new BroadcastReceiver() {
         @Override
@@ -58,6 +54,9 @@ public class DcDimmingTileService extends TileService {
 
     private void updateUI(boolean enabled) {
         final Tile tile = getQsTile();
+        if (tile == null) {
+            return;
+        }
         tile.setState(enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         tile.updateTile();
     }
@@ -65,8 +64,6 @@ public class DcDimmingTileService extends TileService {
     private void disableHBM() {
         // Disable HBM mode
         FileUtils.writeLine(HBM, "0");
-        // Make HBM mode path read-only
-        hbmFile.setReadOnly();
         // Update HBM mode UI tile
         SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this);
         Editor editor = sharedPrefs.edit();
@@ -87,7 +84,6 @@ public class DcDimmingTileService extends TileService {
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         registerReceiver(screenStateReceiver, filter);
-        hbmFile = new File(HBM);
     }
 
     @Override
@@ -116,8 +112,6 @@ public class DcDimmingTileService extends TileService {
         FileUtils.writeLine(DC_DIMMING_NODE, enabled ? "1" : "0");
         if (enabled) {
             disableHBM();
-        } else {
-            hbmFile.setWritable(true);
         }
         sharedPrefs.edit().putBoolean(DC_DIMMING_ENABLE_KEY, enabled).apply();
         updateUI(enabled);

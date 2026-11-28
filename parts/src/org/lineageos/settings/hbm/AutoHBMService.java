@@ -34,19 +34,25 @@ public class AutoHBMService extends Service {
     Sensor mLightSensor;
 
     private SharedPreferences mSharedPrefs;
-    private boolean dcDimmingEnabled;
+    private volatile float mCurrentLux;
 
     public void activateLightSensorRead() {
         submit(() -> {
             mSensorManager = (SensorManager) getApplicationContext().getSystemService(Context.SENSOR_SERVICE);
-            mLightSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_LIGHT);
-            mSensorManager.registerListener(mSensorEventListener, mLightSensor, SensorManager.SENSOR_DELAY_NORMAL);
+            if (mSensorManager != null) {
+                mLightSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_LIGHT);
+                if (mLightSensor != null) {
+                    mSensorManager.registerListener(mSensorEventListener, mLightSensor, SensorManager.SENSOR_DELAY_NORMAL);
+                }
+            }
         });
     }
 
     public void deactivateLightSensorRead() {
         submit(() -> {
-            mSensorManager.unregisterListener(mSensorEventListener);
+            if (mSensorManager != null) {
+                mSensorManager.unregisterListener(mSensorEventListener);
+            }
             mAutoHBMActive = false;
             enableHBM(false);
         });
@@ -71,9 +77,11 @@ public class AutoHBMService extends Service {
         @Override
         public void onSensorChanged(SensorEvent event) {
             float lux = event.values[0];
+            mCurrentLux = lux;
             KeyguardManager km =
-                (KeyguardManager) getSystemService(getApplicationContext().KEYGUARD_SERVICE);
-            boolean keyguardShowing = km.inKeyguardRestrictedInputMode();
+                (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+            boolean keyguardShowing = km != null && km.inKeyguardRestrictedInputMode();
+            boolean dcDimmingEnabled = mSharedPrefs.getBoolean(DcDimmingTileService.DC_DIMMING_ENABLE_KEY, false);
             float luxThreshold = Float.parseFloat(mSharedPrefs.getString(HBMFragment.KEY_AUTO_HBM_THRESHOLD, "20000"));
             long timeToDisableHBM = Long.parseLong(mSharedPrefs.getString(HBMFragment.KEY_HBM_DISABLE_TIME, "1"));
 
@@ -90,7 +98,7 @@ public class AutoHBMService extends Service {
                             Thread.sleep(timeToDisableHBM * 1000);
                         } catch (InterruptedException e) {
                         }
-                        if (lux < luxThreshold) {
+                        if (mAutoHBMActive && mCurrentLux < luxThreshold) {
                             mAutoHBMActive = false;
                             enableHBM(false);
                         }
