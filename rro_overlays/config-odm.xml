@@ -5,4 +5,6 @@
 <config>
     <overlay package="com.android.overlay.moonstone" mutable="false" enabled="true" />
     <overlay package="com.android.overlay.sunstone" mutable="false" enabled="true" />
+    <overlay package="com.android.settings.overlay.moonstone" mutable="false" enabled="true" />
+    <overlay package="com.android.settings.overlay.sunstone" mutable="false" enabled="true" />
 </config>

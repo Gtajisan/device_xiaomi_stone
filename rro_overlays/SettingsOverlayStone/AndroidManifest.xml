@@ -5,5 +5,7 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.android.settings.overlay.stone">
-    <overlay android:targetPackage="com.android.settings" />
+    <overlay
+        android:priority="650"
+        android:targetPackage="com.android.settings" />
 </manifest>
